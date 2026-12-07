@@ -1,3 +1,5 @@
+
+
 name: Gerar APK
 
 on:
@@ -17,6 +19,18 @@ jobs:
 
       - name: Extrair o projeto
         run: unzip -q FischerLog.zip
+
+      - name: Configurar Firebase
+        working-directory: FischerLog
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Segredo GOOGLE_SERVICES_JSON ausente"
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" | base64 --decode > app/google-services.json
+          test -s app/google-services.json
 
       - name: Compilar
         working-directory: FischerLog
